@@ -7,7 +7,7 @@ from app.core.config import settings
 class SwiggyMCPConfig:
     base_url: str = settings.SWIGGY_MCP_BASE_URL.rstrip("/")
     food_endpoint: str = settings.SWIGGY_MCP_FOOD_URL.rstrip("/")
-    redirect_uri: str = settings.SWIGGY_MCP_REDIRECT_URI
+    redirect_uri: str = settings.effective_mcp_redirect_uri
     client_name: str = settings.SWIGGY_MCP_CLIENT_NAME
     timeout_seconds: int = settings.SWIGGY_MCP_TIMEOUT_SECONDS
     max_retries: int = settings.SWIGGY_MCP_MAX_RETRIES

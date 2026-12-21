@@ -50,11 +50,16 @@ frontend/src/
 Core relational models: `locations`, `colleges`, `users`, `student_profiles`, `restaurants`, `restaurant_images`, `restaurant_menus`, `menu_items`, `student_deals`, `saved_restaurants`, `event_categories`, `events`, `event_participants`, `event_food_votes`, `communities`, `community_memberships`, `posts`, `comments`, `likes`, `saved_posts`, `content_reports`, `user_blocks`, `ai_conversations`, `ai_messages`, `order_references`, `notifications`, `mcp_connection_logs`.
 
 ### Migrations / Schema Updates
-Tables are created via `Base.metadata.create_all(bind=engine)` during FastAPI lifespan startup for zero-friction local demos. For production PostgreSQL migrations, initialize Alembic against `app.database.session.Base.metadata`:
+Alembic is configured in `backend/alembic.ini` and `backend/alembic/` (`0001_initial_schema.py`) and automatically normalizes Render's `postgres://` URLs. Production startup runs:
 
 ```bash
-alembic init alembic
-alembic revision --autogenerate -m "initial schema"
+alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+```
+
+To generate a new migration after changing `app/models/models.py`:
+
+```bash
+alembic revision --autogenerate -m "describe change"
 alembic upgrade head
 ```
 

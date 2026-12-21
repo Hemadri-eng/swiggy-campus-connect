@@ -18,7 +18,11 @@ def _login(client: TestClient, email: str, password: str) -> str:
 
 
 def test_health_and_geographical_separation(client):
-    assert client.get("/api/health").status_code == 200
+    health = client.get("/api/health")
+    assert health.status_code == 200
+    health_data = health.json()
+    assert health_data["status"] == "ok"
+    assert health_data["database"] == "ok"
     locs = client.get("/api/locations").json()
     cols = client.get("/api/colleges").json()
     assert any(l["slug"] == "udaipur" and l["is_default"] for l in locs)

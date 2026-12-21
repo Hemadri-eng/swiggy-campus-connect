@@ -1,8 +1,11 @@
 """Swiggy Food MCP integration endpoints (OAuth 2.1 PKCE, dynamic tools, cart & confirmed handoff)."""
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, Query
+from urllib.parse import quote
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.deps import get_optional_user
 from app.database.session import get_db
 from app.integrations.swiggy_mcp.demo_adapter import demo_cart_store
@@ -66,14 +69,25 @@ async def start_swiggy_oauth(db: Session = Depends(get_db)):
 
 
 @router.get("/auth/callback")
-async def swiggy_oauth_callback(code: str = Query(...), state: str = Query(...), db: Session = Depends(get_db)):
+async def swiggy_oauth_callback(
+    request: Request,
+    code: str = Query(...),
+    state: str = Query(...),
+    db: Session = Depends(get_db),
+):
+    wants_html = "text/html" in (request.headers.get("accept") or "").lower()
+    frontend_base = settings.FRONTEND_URL.rstrip("/")
     try:
         result = await mcp_service.oauth.exchange_code(code=code, state=state)
         mcp_service.set_mode("live", db=db)
         db.add(MCPConnectionLog(mode="live", event="oauth_callback", status="ok", detail="Swiggy OAuth 2.1 token exchanged server-side."))
         db.commit()
+        if wants_html and frontend_base:
+            return RedirectResponse(url=f"{frontend_base}/integrations?oauth=connected", status_code=302)
         return {"message": "Swiggy Food MCP connected successfully in LIVE SWIGGY MODE.", **result}
     except Exception as exc:
+        if wants_html and frontend_base:
+            return RedirectResponse(url=f"{frontend_base}/integrations?oauth=error&detail={quote(str(exc)[:180])}", status_code=302)
         raise HTTPException(status_code=400, detail=str(exc))
 
 

@@ -14,7 +14,7 @@ import {
   Ban,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { apiRequest } from '../services/api';
+import { apiRequest, getWebSocketUrl } from '../services/api';
 import { CommunityDTO, PostDTO, RestaurantDTO } from '../types';
 
 export const CommunityPage: React.FC = () => {
@@ -69,8 +69,7 @@ export const CommunityPage: React.FC = () => {
 
   // Real-time WebSocket feed updates
   useEffect(() => {
-    const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
-    const wsUrl = `${protocol}://${window.location.host}/ws/community`;
+    const wsUrl = getWebSocketUrl('/ws/community');
     let ws: WebSocket | null = null;
     try {
       ws = new WebSocket(wsUrl);

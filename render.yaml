@@ -1,0 +1,46 @@
+# Render Blueprint for Swiggy Campus Connect (FastAPI Backend + PostgreSQL)
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: swiggy-campus-connect-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: swiggy-campus-connect-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false
+      - key: BACKEND_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: LLM_PROVIDER
+        value: auto
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SWIGGY_MCP_DEFAULT_MODE
+        value: demo
+
+databases:
+  - name: swiggy-campus-connect-db
+    plan: free
+    databaseName: swiggy_campus_connect
+    user: swiggy_user

@@ -21,6 +21,15 @@ export const MCPIntegrationPage: React.FC = () => {
 
   useEffect(() => {
     loadAll();
+    const params = new URLSearchParams(window.location.search);
+    const oauthState = params.get('oauth');
+    if (oauthState === 'connected') {
+      showToast('Swiggy Food MCP connected via OAuth 2.1 PKCE!', 'success');
+      window.history.replaceState({}, '', window.location.pathname);
+    } else if (oauthState === 'error') {
+      showToast(params.get('detail') || 'Swiggy OAuth connection failed.', 'error');
+      window.history.replaceState({}, '', window.location.pathname);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

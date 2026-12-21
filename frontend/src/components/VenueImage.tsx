@@ -1,5 +1,6 @@
 import React from 'react';
 import { Coffee, CakeSlice, Utensils, Hotel, IceCreamCone, Store, Sparkles } from 'lucide-react';
+import { resolveMediaUrl } from '../services/api';
 
 interface VenueImageProps {
   imageUrl?: string | null;
@@ -53,7 +54,7 @@ export const VenueImage: React.FC<VenueImageProps> = ({
     return (
       <div className={`relative overflow-hidden bg-cream ${className}`}>
         <img
-          src={imageUrl}
+          src={resolveMediaUrl(imageUrl) || imageUrl}
           alt={name}
           loading="lazy"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
