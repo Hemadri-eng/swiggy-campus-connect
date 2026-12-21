@@ -17,7 +17,7 @@ const TABS = [
 
 export const StudentSaversPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { discoveryLocationSlug, discoveryLocationCity, addToCart } = useApp();
+  const { discoveryLocationSlug, discoveryLocationCity, addToCart, showToast } = useApp();
 
   const [tab, setTab] = useState(searchParams.get('type') || 'all');
   const [deals, setDeals] = useState<DealDTO[]>([]);
@@ -50,6 +50,8 @@ export const StudentSaversPage: React.FC = () => {
         }),
       });
       setRecResult(res);
+    } catch (err: any) {
+      if (e) showToast(err?.message || 'Could not run budget matcher.', 'error');
     } finally {
       setRecLoading(false);
     }
